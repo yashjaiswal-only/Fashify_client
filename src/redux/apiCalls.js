@@ -1,6 +1,6 @@
 import axios from "axios";
 import { publicRequest, userRequest } from "../requestMethod";
-import { addProduct, clearCart, createCart, deleteProduct } from "./cartRedux";
+import { addProduct, clearCart, createCart } from "./cartRedux";
 import { createList, updateList } from "./listRedux";
 import { addOrder,createOrder } from "./orderRedux";
 import { authStarts, loginFailure, loginStart, loginSuccess,updateUser } from "./userRedux"
@@ -163,30 +163,6 @@ export const addToCart= async (dispatch,userId,products,updatedtotal,accessToken
     }
 }
 
-export const deleteFromCart= async (dispatch,userId,products,updatedtotal,accessToken)=>{
-    // console.log('delete from cart')
-    // console.log(products)
-    try {
-        // const res=await userRequest.put('/carts/'+userId,{products:products});
-        //  token at userrequest doesn't updates on time
-        const body={products:products,total:updatedtotal};
-        const config={
-            headers:{
-                'token': `Bearer ${accessToken}`
-            }
-        }
-        const url=BASE_URL+`/carts/${userId}`;
-        await axios.put(url,body,config)
-        .then(res=>{
-            dispatch(deleteProduct({products:products,total:updatedtotal}));
-        })
-        .catch(err=>{console.log(err);  })
-
-    } catch (err) {
-        console.log(err)        
-    }
-}
-
 export const addToList = async (dispatch , userId,newProducts,accessToken)=>{
     try {
         var userlist;
@@ -235,34 +211,73 @@ export const deleteFromList= async (dispatch,userId,products,accessToken)=>{
     }
 }
 
-export const makeOrder=async (dispatch,userId,order,accessToken)=>{
-    const config={
-        headers:{
-            'token': `Bearer ${accessToken}`
+const withToken=user=>({headers:{'token':`Bearer ${user.accessToken}`}});
+
+export const cartTotal=products=>products.reduce((sum,p)=>sum+Math.round(p.price*100)*p.quantity,0)/100;
+
+//show a cart change at once and save it behind . saves go one after another , so quick clicks can't overtake each other
+let saving=Promise.resolve();
+export const changeCart=(dispatch,user,products)=>{
+    const total=cartTotal(products);
+    const url=BASE_URL+`/carts/${user._id}`;
+    dispatch(addProduct({products,total}));
+    saving=saving
+        .then(()=>axios.put(url,{products,total},withToken(user)))
+        .catch(async()=>{   //not saved , so show what the shop really has
+            const res=await axios.get(BASE_URL+`/carts/find/${user._id}`,withToken(user));
+            if(res.data) dispatch(addProduct({products:res.data.products,total:res.data.total}));
+        })
+        .catch(()=>{});
+}
+
+//turn a failed request into a message for the shopper
+const explain=err=>{
+    if(err.response && [401,403].includes(err.response.status)) return new Error('Please log in again to place your order.');
+    const text=err.response && err.response.data && err.response.data.message;
+    return new Error(text || 'We could not reach the shop. Please check your connection and try again.');
+}
+
+const orderBody=cart=>({
+    products:cart.products.map(({productId,size,color,quantity})=>({productId,size,color,quantity})),
+    amount:cartTotal(cart.products),
+});
+
+//the shop empties the saved cart itself , only after the order is safe
+const ordered=(dispatch,order)=>{
+    dispatch(addOrder(order));
+    dispatch(clearCart());
+}
+
+export const orderWithCash=async(dispatch,user,cart)=>{
+    try{
+        await saving;
+        const res=await axios.post(BASE_URL+`/orders/${user._id}`,orderBody(cart),withToken(user));
+        ordered(dispatch,res.data);
+    }
+    catch(err){ throw explain(err); }
+}
+
+export const startPaypal=async(user,cart)=>{
+    try{
+        await saving;
+        const res=await axios.post(BASE_URL+`/orders/${user._id}/paypal`,orderBody(cart),withToken(user));
+        return res.data.id;
+    }
+    catch(err){ throw explain(err); }
+}
+
+export const finishPaypal=async(dispatch,user,paypalId)=>{
+    const url=BASE_URL+`/orders/${user._id}/paypal/${paypalId}/capture`;
+    for(let attempt=1;;attempt++){
+        try{
+            const res=await axios.post(url,{},withToken(user));
+            return ordered(dispatch,res.data);
+        }
+        catch(err){
+            const lost=!err.response || err.response.status>=500;   //may have been paid , asking again is safe
+            if(!lost) throw explain(err);
+            if(attempt===3) throw new Error(`We could not confirm your payment. Please don't pay again, and contact us with this PayPal number: ${paypalId}`);
+            await new Promise(done=>setTimeout(done,attempt*1000));
         }
     }
-    var body=order;
-    var url=BASE_URL+`/orders/${userId}`;
-    await axios.post(url,body,config)
-    .then(res=>{
-    //    console.log(res);
-    //    console.log('order placed')
-       dispatch(addOrder(res.data));
-    }) 
-    .catch(err=>{console.log(err);  })
-
-    //delete this user's cart too
-    body={
-        products:[]  ,
-        total:0
-    }
-    url=BASE_URL+`/carts/${userId}`;
-    await axios.put(url,body,config)
-    .then(res=>{
-        // console.log(res);
-        // console.log('cart empied')
-        dispatch(clearCart());
-    }) 
-    .catch(err=>{console.log(err);  })
-
 }

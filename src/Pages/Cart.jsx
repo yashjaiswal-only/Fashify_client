@@ -3,13 +3,14 @@ import styled from "styled-components"
 import Add from '@mui/icons-material/Add'
 import Remove from '@mui/icons-material/Remove'
 import Delete from '@mui/icons-material/Delete'
-import { useDispatch, useSelector } from "react-redux"
+import { useDispatch, useSelector, useStore } from "react-redux"
 import { useEffect, useState } from "react"
 import {Link, useNavigate} from "react-router-dom"
-import {  deleteFromCart, makeOrder } from "../redux/apiCalls"
+import { changeCart } from "../redux/apiCalls"
 import { Tooltip } from "@mui/material"
-import {PayPalButton} from 'react-paypal-button-v2'
-// const dotenv =require('dotenv').config();   //not needed in react
+import Checkout from "../components/Checkout"
+
+const MAX_QUANTITY=10;  //same limit as the backend
 
 const Cart = () => {
     const cart = useSelector(state=>state.cart)
@@ -18,72 +19,34 @@ const Cart = () => {
     const orders=useSelector(state=>state.order?state.order.orders:state.order);
 
     const dispatch=useDispatch();
-    const deleteProduct=(deletedId,cost)=>{
-        const updatedProducts=cart.products.filter(p=>p.stamp!=deletedId)
-        // console.log('updated products')
-        // console.log(updatedProducts);
-        deleteFromCart(dispatch,user._id,updatedProducts,cart.total-cost,user.accessToken);
-    }    
+    const store=useStore();
+    const navigate= useNavigate();
+    const [pay,setPay]=useState(false);
+
+    //always start from the newest cart , so quick clicks all count
+    const updateCart=(change)=>{
+        if(!user) return ;
+        changeCart(dispatch,user,change(store.getState().cart.products));
+    }
+    const deleteProduct=(stamp)=>updateCart(products=>products.filter(p=>p.stamp!==stamp));
+    const handleQuantity=(stamp,step)=>updateCart(products=>products.map(p=>
+        p.stamp===stamp?{...p,quantity:Math.min(MAX_QUANTITY,Math.max(1,p.quantity+step))}:p
+    ));
     const continueShopping=()=>{
         navigate(-1);
     }
-    const handleQuantity=(product,type)=>{
-       
+    const checkout=()=>{
+        if(cart.products.length) setPay(true);
     }
-   
-    const navigate= useNavigate();
-    
+
     //to get to top on rendering
     useEffect(() => {
         window.scrollTo(0, 0)
     }, [])
 
-    const [sdkReady,setSdkReady]=useState(false);     
-    const [pay,setPay]=useState(false);
-
-    // useEffect(()=>{
-    //     const addPaypalScript=async()=>{
-    //         const {data:clientId}  =await axios.get('http://localhost:5000/api/config/paypal');//alias data imported as clientId
-    //         const script=document.createElement('script');
-    //         script.type='text/javascript'
-    //         script.src=`https://www.paypal.com/sdk/js?client-id=${clientId}`
-    //         script.async=true;
-    //         script.onload=()=>{
-    //             setSdkReady(true);
-    //         }
-    //         document.body.appendChild(script);
-    //     }
-    //     if(pay){if(!window.paypal){
-    //         addPaypalScript();
-    //     }
-    //     else{
-    //         setSdkReady(true);
-    //     }}
-    // },[pay])
-    
-    const d=Date.now();
-    const paymentSuccess=(paymentResult)=>{
-        // console.log('payled');
-        const order={
-            userId:user._id,
-            products:cart.products,
-            amount:cart.total,
-            address:paymentResult.payer?paymentResult.payer.address:"",
-            placed_at:paymentResult?paymentResult.create_time:"",
-            paymentId:paymentResult?paymentResult.id:""
-        }
-        makeOrder(dispatch,user._id,order,user.accessToken);
-        setPay(false);
-        navigate('/orders');
-    }
-
   return (
     <Container style={pay?{height:'100vh',overflow:'hidden'}:{}}>
-        {pay && <Payment>
-            <CancelPayment onClick={()=>setPay(false)}>Cancel Payment</CancelPayment>
-            <Cash onClick={()=>{paymentSuccess({create_time:Date.now()})}}>Make Payment On Delivery</Cash>
-        <PayPalButton amount={cart.total} onSuccess={paymentSuccess}/>
-        </Payment>}
+        {pay && <Checkout onClose={()=>setPay(false)}/>}
         <Wrapper>
             <Title>YOUR BAG</Title>
             <Top>
@@ -92,7 +55,7 @@ const Cart = () => {
                     <TopText><Link className="link" to='/orders'>Your Orders ({orders?orders.length:0})</Link></TopText>
                     <TopText><Link className="link" to='/wishlist'>Your Wishlist ({list?list.count:0})</Link></TopText>
                 </TopTexts>
-                <TopButton type="filled" onClick={()=>setPay(true)}>CHECKOUT NOW</TopButton>
+                <TopButton type="filled" onClick={checkout}>CHECKOUT NOW</TopButton>
             </Top>
             <Bottom> 
                 <Info>
@@ -121,15 +84,15 @@ const Cart = () => {
                         </ProductDetail>
                         <PriceDetail>
                             <ProductAmountContainer>
-                                <Remove onClick={()=>handleQuantity(product,"dec")}/>
+                                <QuantityButton aria-label="One less" disabled={product.quantity<=1} onClick={()=>handleQuantity(product.stamp,-1)}><Remove/></QuantityButton>
                                 <ProductAmount>{product.quantity}</ProductAmount>
-                                <Add onClick={()=>handleQuantity(product,"inc")}/>
+                                <QuantityButton aria-label="One more" disabled={product.quantity>=MAX_QUANTITY} onClick={()=>handleQuantity(product.stamp,1)}><Add/></QuantityButton>
                             </ProductAmountContainer>
                             <ProductPrice>$ {product.price*product.quantity}</ProductPrice>
                         </PriceDetail>
                             <DeleteIcon>
                                 <Tooltip title="Remove from cart">
-                                    <Delete  onClick={()=>deleteProduct(product.stamp,product.price*product.quantity)} />
+                                    <Delete  onClick={()=>deleteProduct(product.stamp)} />
                                 </Tooltip>
                             </DeleteIcon>
                         </Product>
@@ -157,8 +120,7 @@ const Cart = () => {
                         <SummaryItemText>Total</SummaryItemText>
                         <SummaryItemPrice>$ {cart.total}</SummaryItemPrice>
                         </SummaryItem>
-                            {/* <PayPalButton amount={cart.total} onSuccess={paymentSuccess}/> */}
-                        <Button onClick={()=>setPay(true)}>CHECKOUT NOW</Button>
+                        <Button onClick={checkout}>CHECKOUT NOW</Button>
                     </Summary>
                 :null}
             </Bottom>
@@ -180,40 +142,6 @@ const NoOrders=styled.div`
     ${mobile`font-size:1.3rem;`}
 `
 const Container =styled.div`
-`
-const Cash =styled.button`
-    font-size:1rem;
-    padding:0.5rem 2rem;
-    margin: 1rem;
-    cursor:pointer;
-    background-color: black;
-    color:white;
-`
-const CancelPayment =styled.button`
-    margin:1rem;
-    padding: 1rem;
-    border:0.3rem solid black;
-    background: none;
-    font-weight: 600;
-    font-size: 1rem;
-    border-radius:1rem;
-    curson:pointer;
-`
-const Payment=styled.div`
-    /* top:0; */
-    width:100vw;
-    height:100vh;
-    background-color:rgba(255,255,255, 0.7);
-    
-    /* background-color: black; */
-    z-index: 950;
-    display: flex;
-    justify-content: center;align-items: center;
-    flex-direction: column;
-    position: fixed;
-    top:0;
-    left:0;
-    ${mobile`position:fixed; top:0; left:0; background-color:rgba(255,255,255,0.95);`}
 `
 const Wrapper =styled.div`
     padding: 20px;
@@ -300,6 +228,18 @@ const ProductAmountContainer=styled.div`
     align-items: center;
     margin-bottom: 20px;
     ${mobile`margin-bottom:0;`}
+`
+const QuantityButton=styled.button`
+    display:flex;
+    padding:6px;
+    border:none;
+    background:none;
+    color:inherit;
+    cursor:pointer;
+    &:disabled{
+        opacity:0.3;
+        cursor:default;
+    }
 `
 const ProductAmount=styled.div`
     font-size: 24px;

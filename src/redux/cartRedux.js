@@ -23,7 +23,7 @@ const cartSlice = createSlice({
         createCart:(state,action)=>{
             state.products=action.payload.products;
             state.count=action.payload.products.length;
-            state.total=action.payload.total|0;
+            state.total=action.payload.total||0;
         }, 
         clearCart:(state)=>{
             state.products=[];

@@ -4,14 +4,25 @@ import styled from "styled-components"
 import DeliveryDiningOutlinedIcon from '@mui/icons-material/DeliveryDiningOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import GpsFixedOutlinedIcon from '@mui/icons-material/GpsFixedOutlined';
-import { useSelector } from 'react-redux'
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
-import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Tooltip } from '@mui/material';
 // import { Button } from '@mui/material';
+
+//PayPal gives an address in parts , cash orders use the one from the profile
+const getAddress=(address)=>{
+    if(!address) return [];
+    if(address.full) return [address.full];
+    const {address_line_1,address_line_2,admin_area_2,admin_area_1,postal_code,country_code}=address;
+    return [address_line_1,address_line_2,admin_area_2,[admin_area_1,postal_code].filter(Boolean).join(' '),country_code].filter(Boolean);
+}
+const getPayment=({paymentMethod,paymentStatus})=>{
+    if(paymentMethod==='cash') return 'Cash on delivery';
+    if(paymentMethod==='paypal') return paymentStatus==='paid'?'Paid with PayPal':'PayPal (being processed)';
+    return 'Not recorded';     //orders from before payments were saved
+}
 
 const Order = ({order}) => {
     const [expanded, setExpanded] = React.useState(false);
@@ -19,12 +30,7 @@ const Order = ({order}) => {
     const handleChange = (panel) => (event, isExpanded) => {
       setExpanded(isExpanded ? panel : false);
     };
-    const getAddress=(obj)=>{
-        var arr=Object.values(obj);
-        var address="";
-        arr.forEach(element=>{address+=element+' '; });
-        return address;
-    }
+    const address=getAddress(order.address);
 
   return (
     <>
@@ -94,20 +100,13 @@ const Order = ({order}) => {
             <Left>
                 <BottomTitle>Payment</BottomTitle>
                 <PaymentDetails>
-
-                Visa *****6478 <img style={{width:'3rem'}} src='https://img.icons8.com/color/2x/visa.png'/>
+                {getPayment(order)}
                 </PaymentDetails>
             </Left>
             <Right>
                 <BottomTitle>Delivery</BottomTitle>
                 <Address>
-                    {/* {getAddress(order.address)}; */}
-                    {order.address.address_line_1} ,
-                    {order.address.admin_area_1}<br/>
-                    {order.address.admin_area_2}<br/>
-                    {order.address.country_code} ,
-                    {order.address.postal_code}
-
+                    {address.length?address.map((line,i)=><div key={i}>{line}</div>):'No address saved'}
                 </Address>
             </Right>
           </MoreDetails>
@@ -199,10 +198,7 @@ const OrderTrackBtn=styled.button`
     ${mobile`margin:0.75rem 0 0;`}
 `
 
-const Address=styled.div`
-    display: flex;
-    align-items: center;
-`
+const Address=styled.div``
 const PaymentDetails=styled.div`
     display: flex;
     align-items: center;
