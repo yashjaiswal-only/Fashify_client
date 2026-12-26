@@ -99,17 +99,15 @@ const Register = () => {
         }
         else setRequired(false);
         const a=await userAvailable(inputs.username) //for getting response then move ahead
-        console.log(a);
-        if(a.data) {
+        if(a && a.data) {
           setHasUsername(true);
           setChecking(false);
           return ;
         }
         else setHasUsername(false);
 
-        console.log('hii')
       if(file){
-        const fileName=new Date().getTime()+file?file.name:'';  //to make file unique as when any file with same name upload later its gonna overwrite because of same name
+        const fileName=new Date().getTime()+file.name;  //to make file unique as when any file with same name upload later its gonna overwrite because of same name
         const storage=getStorage(app);
         const storageRef=ref(storage,fileName);
         const uploadTask = uploadBytesResumable(storageRef, file);
@@ -133,13 +131,11 @@ const Register = () => {
             console.log(error)
           },
           () => {
-            getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+            getDownloadURL(uploadTask.snapshot.ref).then(async (downloadURL) => {
               const user = { ...inputs, avatar: downloadURL};
               // console.log(downloadURL)
-              console.log(user);
-              console.log('registering')
               setChecking(false);
-              const res=register(dispatch,user);
+              const res=await register(dispatch,user);
               if(res)navigate('/login',{state:{newlyRegister:true}});
             });
           }
@@ -147,9 +143,8 @@ const Register = () => {
       }
       else{
         const user={...inputs};
-        console.log(user)
         setChecking(false);
-        const res=register(dispatch,user);
+        const res=await register(dispatch,user);
         if(res)navigate('/login',{state:{newlyRegister:true}});
       }
     }

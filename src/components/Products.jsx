@@ -27,14 +27,19 @@ const Image=styled.img`
 const Products = ({cat,filters,sort,home,all,hasFilter}) => {
 
   const [products,setProducts]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [failed,setFailed]=useState(false);
   const [filteredproducts,setFilteredProducts]=useState([]);
   useEffect(()=>{
     const getProducts = async ()=>{
+      setLoading(true);
+      setFailed(false);
       try {
           const res =await axios.get(cat?process.env.REACT_APP_BASE_URL+`/products?category=${cat}`:process.env.REACT_APP_BASE_URL+"/products/");
           // console.log(res.data);
           setProducts(res.data);
-      } catch (err) { }
+      } catch (err) { setFailed(true); }
+      setLoading(false);
     }//function to call the api and get the products of cat category or all products if cat not given (in home page)
     getProducts();  //call the function on changing dependency cat
   },[cat])
@@ -52,7 +57,7 @@ const Products = ({cat,filters,sort,home,all,hasFilter}) => {
   useEffect(() => { //takes prev value of filteredProducts and sort it after spreading
     if (sort === "newest") {
       setFilteredProducts((prev) =>
-        [...prev].sort((a, b) => a.createdAt - b.createdAt)
+        [...prev].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
       );
     } else if (sort === "asc") {
       setFilteredProducts((prev) =>
@@ -70,13 +75,15 @@ const Products = ({cat,filters,sort,home,all,hasFilter}) => {
           { cat &&  filteredproducts.map((item)=>(<Product key={item._id} item={item}   /> ))}
           { home && products.slice(0,8).map((item)=>(<Product key={item._id} item={item}  /> ))}
           { all && filteredproducts.map((item)=>(<Product key={item._id} item={item}  /> ))}
-          {hasFilter && !filteredproducts.length && !home   && 
+          {!loading && !failed && hasFilter && !filteredproducts.length && !home   && 
             <Show>
               <Image src='https://media.tenor.com/-A9wmSn8SpQAAAAi/fashion-animation.gif'/>
                 <NoProducts>No products according to applied filter <br/> Please remove filters and try again ! </NoProducts>
             </Show>
           }
-          {!hasFilter && !products.length && <CircularProgress/> }
+          {loading && <CircularProgress/> }
+          {failed && <NoProducts>Could not load products. Please refresh the page.</NoProducts>}
+          {!loading && !failed && !hasFilter && !products.length && <NoProducts>No products here yet.</NoProducts>}
 
     </Container>
   )

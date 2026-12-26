@@ -3,7 +3,7 @@ import { publicRequest, userRequest } from "../requestMethod";
 import { addProduct, clearCart, createCart, deleteProduct } from "./cartRedux";
 import { createList, updateList } from "./listRedux";
 import { addOrder,createOrder } from "./orderRedux";
-import { loginFailure, loginStart, loginSuccess,updateUser } from "./userRedux"
+import { authStarts, loginFailure, loginStart, loginSuccess,updateUser } from "./userRedux"
 // const user1=JSON.parse(JSON.parse(localStorage.getItem('persist:root')).user).currentUser;
 // console.log(process.env.REACT_APP_BASE_URL+'/api/user');
 const BASE_URL=process.env.REACT_APP_BASE_URL;
@@ -17,11 +17,11 @@ export const editUser= async (dispatch,updatedUser,userId,accessToken)=>{//just 
                 'token': `Bearer ${accessToken}`
             }
         }
-        const url=`http://localhost:5000/api/users/${userId}`;
+        const url=BASE_URL+`/users/${userId}`;
         await axios.put(url,body,config)
         .then(res=>{
             // console.log(res);
-            dispatch(updateUser(res.data));
+            dispatch(updateUser({...res.data,accessToken}));  //keep the token , else user is logged out
         })
         .catch(err=>console.log(err))
     }
@@ -118,7 +118,7 @@ export const register= async (dispatch,user)=>{//just api calling no redux invol
     dispatch(loginStart());
     try{
         const res=await publicRequest.post('/auth/register',user)
-        dispatch(loginSuccess(res.data));
+        dispatch(authStarts());  //stop the loader
         //we can't have auth token here , so login is required after registering
         return res;
     }

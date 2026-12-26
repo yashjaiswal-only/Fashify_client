@@ -61,8 +61,11 @@ const Profile = () => {
 
     const handleClick=e=>{
       e.preventDefault();
+      if(!file){   //no new picture , just save the details
+        editUser(dispatch,inputs,user._id,user.accessToken);
+        return ;
+      }
       const fileName=new Date().getTime()+file.name;  //to make file unique as when any file with same name upload later its gonna overwrite because of same name
-      console.log(file);
       const storage=getStorage(app);
       const storageRef=ref(storage,fileName);
       const uploadTask = uploadBytesResumable(storageRef, file);
