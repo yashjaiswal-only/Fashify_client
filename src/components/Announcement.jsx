@@ -1,3 +1,4 @@
+import { mobile } from "../responsive"
 import styled from "styled-components"
 
 const Container=styled.div`
@@ -10,6 +11,7 @@ const Container=styled.div`
     font-size:15px;
     font-weight:bold;
     margin-top:3.5rem;
+    ${mobile`margin-top:6.25rem; font-size:13px;`}
 `
 const Announcement = () => {
   return (

@@ -1,10 +1,18 @@
-import { Facebook, Instagram, MailOutline, Phone, Pinterest, Room, Twitter } from '@mui/icons-material'
+import { mobile } from "../responsive"
+import Facebook from '@mui/icons-material/Facebook'
+import Instagram from '@mui/icons-material/Instagram'
+import MailOutline from '@mui/icons-material/MailOutline'
+import Phone from '@mui/icons-material/Phone'
+import Pinterest from '@mui/icons-material/Pinterest'
+import Room from '@mui/icons-material/Room'
+import Twitter from '@mui/icons-material/Twitter'
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
 const Container=styled.div`
     background-color:#E1C4D8;
     display:flex;
     font-weight: 600;
+    ${mobile`flex-direction:column;`}
 `
 const Left=styled.div`
     flex:1;
@@ -22,6 +30,7 @@ const Logo=styled.div`
     `
 const Desc=styled.div`
     /* margin:10px 0px; */
+    ${mobile`margin:1rem 0;`}
 `
 const SocialContainer=styled.div`
     display:flex;
@@ -43,9 +52,11 @@ const Center=styled.div`
     flex:1;
     padding:20px;
     font-size: 20px;
-    `
+    ${mobile`font-size:1rem;`}
+`
 const Title=styled.h3`
     margin-bottom: 30px;
+    ${mobile`margin-bottom:1rem;`}
 `
 const List=styled.ul`
     margin:0;
@@ -62,7 +73,7 @@ const Right=styled.div`
     flex:1;
     padding:20px;
     font-size: 20px;
-
+    ${mobile`font-size:1rem;`}
 `
 const ContactItem=styled.div`
     margin-bottom: 20px;

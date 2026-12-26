@@ -1,37 +1,53 @@
-import Cart from "./Pages/Cart";
-import Home from "./Pages/Home";
-import Login from "./Pages/Login";
-import Product from "./Pages/Product";
-import ProductList from "./Pages/ProductList";
-import Register from "./Pages/Register";
+import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
   Route,
 } from "react-router-dom";
-import { useSelector } from "react-redux";
-import Orders from "./Pages/Orders";
-import Profile from "./Pages/Profile";
+import Home from "./Pages/Home";
+import Layout from "./components/Layout";
 import './App.css'
-import Wishlist from "./Pages/Wishlist";
+
+//these pages are downloaded only when needed , so the first visit stays light
+const loadProductList=()=>import("./Pages/ProductList");
+const loadProduct=()=>import("./Pages/Product");
+const ProductList=lazy(loadProductList);
+const Product=lazy(loadProduct);
+const Cart=lazy(()=>import("./Pages/Cart"));
+const Wishlist=lazy(()=>import("./Pages/Wishlist"));
+const Login=lazy(()=>import("./Pages/Login"));
+const Register=lazy(()=>import("./Pages/Register"));
+const Profile=lazy(()=>import("./Pages/Profile"));
+const Orders=lazy(()=>import("./Pages/Orders"));
 
 const App = () => {
-  // const user=useSelector(state=>state.user.currentUser); 
-  //no use of user and on first render of site user is not created and we are using its property currentUser
+  //fetch the pages people open next once the first page has settled
+  useEffect(()=>{
+    const timer=setTimeout(()=>{
+      loadProductList().catch(()=>{});
+      loadProduct().catch(()=>{});
+    },2000);
+    return ()=>clearTimeout(timer);
+  },[])
+
   return (
     <Router>
+      <Suspense fallback={null}>
       <Routes>
-        <Route path="/" element={<Home/>}  />
-        <Route path="/products" element={<ProductList/>}  />
-        <Route path="/products/:category" element={<ProductList/>}  />
-        <Route path="/product/:id" element={<Product/>}  />
-        <Route path="/cart" element={<Cart/>}  />
-        <Route path="/wishlist" element={<Wishlist/>}  />
+        <Route element={<Layout/>}>
+          <Route path="/" element={<Home/>}  />
+          <Route path="/products" element={<ProductList/>}  />
+          <Route path="/products/:category" element={<ProductList/>}  />
+          <Route path="/product/:id" element={<Product/>}  />
+          <Route path="/cart" element={<Cart/>}  />
+          <Route path="/wishlist" element={<Wishlist/>}  />
+          <Route path="/profile" element={<Profile/>} />
+          <Route path="/orders" element={<Orders/>} />
+        </Route>
         <Route path="/login" element={<Login />}  />
         <Route path="/register" element={<Register/>} />
-        <Route path="/profile" element={<Profile/>} />
-        <Route path="/orders" element={<Orders/>} />
       </Routes>
+      </Suspense>
     </Router>
   )
 };

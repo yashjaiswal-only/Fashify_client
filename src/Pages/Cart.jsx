@@ -1,8 +1,8 @@
+import { mobile } from "../responsive"
 import styled from "styled-components"
-import Navbar from "../components/Navbar"
-import Announcement from "../components/Announcement"
-import Footer from "../components/Footer"
-import { Add, Remove,Delete, CleaningServices } from "@mui/icons-material"
+import Add from '@mui/icons-material/Add'
+import Remove from '@mui/icons-material/Remove'
+import Delete from '@mui/icons-material/Delete'
 import { useDispatch, useSelector } from "react-redux"
 import { useEffect, useState } from "react"
 import {Link, useNavigate} from "react-router-dom"
@@ -19,7 +19,6 @@ const Cart = () => {
 
     const dispatch=useDispatch();
     const deleteProduct=(deletedId,cost)=>{
-        console.log(deletedId)
         const updatedProducts=cart.products.filter(p=>p.stamp!=deletedId)
         // console.log('updated products')
         // console.log(updatedProducts);
@@ -63,9 +62,7 @@ const Cart = () => {
     // },[pay])
     
     const d=Date.now();
-    console.log(d)
     const paymentSuccess=(paymentResult)=>{
-        console.log(paymentResult);
         // console.log('payled');
         const order={
             userId:user._id,
@@ -75,7 +72,6 @@ const Cart = () => {
             placed_at:paymentResult?paymentResult.create_time:"",
             paymentId:paymentResult?paymentResult.id:""
         }
-        console.log(order);
         makeOrder(dispatch,user._id,order,user.accessToken);
         setPay(false);
         navigate('/orders');
@@ -88,14 +84,12 @@ const Cart = () => {
             <Cash onClick={()=>{paymentSuccess({create_time:Date.now()})}}>Make Payment On Delivery</Cash>
         <PayPalButton amount={cart.total} onSuccess={paymentSuccess}/>
         </Payment>}
-        <Navbar/>
-        <Announcement/>
         <Wrapper>
             <Title>YOUR BAG</Title>
             <Top>
                 <TopButton onClick={continueShopping}>CONTINUE SHOPPING</TopButton>
                 <TopTexts>
-                    <TopText><Link className="link" to='/orders'>Shopping Bag({orders?orders.length:0})</Link></TopText>
+                    <TopText><Link className="link" to='/orders'>Your Orders ({orders?orders.length:0})</Link></TopText>
                     <TopText><Link className="link" to='/wishlist'>Your Wishlist ({list?list.count:0})</Link></TopText>
                 </TopTexts>
                 <TopButton type="filled" onClick={()=>setPay(true)}>CHECKOUT NOW</TopButton>
@@ -169,7 +163,6 @@ const Cart = () => {
                 :null}
             </Bottom>
         </Wrapper>
-        <Footer/>
     </Container>
   )
 }
@@ -177,12 +170,14 @@ const Cart = () => {
 const Empty =styled.div`
   display: flex;
   justify-content: space-around;
+    ${mobile`flex-direction:column; align-items:center;`}
 `
 const NoOrders=styled.div`
   display: flex;
   align-items: center;
   font-size: 2rem;
   font-weight: 600;
+    ${mobile`font-size:1.3rem;`}
 `
 const Container =styled.div`
 `
@@ -215,10 +210,14 @@ const Payment=styled.div`
     display: flex;
     justify-content: center;align-items: center;
     flex-direction: column;
-    position: absolute;
+    position: fixed;
+    top:0;
+    left:0;
+    ${mobile`position:fixed; top:0; left:0; background-color:rgba(255,255,255,0.95);`}
 `
 const Wrapper =styled.div`
     padding: 20px;
+    ${mobile`padding:1rem;`}
 `
 const Title =styled.h1`
     font-weight: 300;
@@ -230,6 +229,7 @@ const Top =styled.div`
     align-items: center;
     justify-content: space-between;
     padding: 20px;
+    ${mobile`flex-wrap:wrap; padding:1rem 0; gap:1rem;`}
 `
 const TopButton =styled.button`
     padding: 10px;
@@ -238,9 +238,10 @@ const TopButton =styled.button`
     border:${props=>props.type==="filled" && "none"};
     background-color:${props=>props.type==="filled"?"black":"transparent"};
     color:${props=>props.type==="filled" && "white"};
+    ${mobile`font-size:0.8rem;`}
 `
 const TopTexts=styled.div`
-
+    ${mobile`order:3; width:100%; text-align:center;`}
 `
 const TopText=styled.span`
     text-decoration: underline;
@@ -250,6 +251,7 @@ const TopText=styled.span`
 const Bottom=styled.div`
     display: flex;
     justify-content: space-between;
+    ${mobile`flex-direction:column;`}
 `
 const Info=styled.div`
     flex:3;
@@ -258,19 +260,23 @@ const Product=styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
+    ${mobile`flex-wrap:wrap; padding:1rem 0; border-bottom:1px solid #eee;`}
 `
 const ProductDetail=styled.div`
     flex:4;
     display: flex;
+    ${mobile`flex:1 1 100%;`}
 `
 const Image=styled.img`
     width:200px;
+    ${mobile`width:100px; object-fit:contain;`}
 `
 const Details=styled.div`
     padding: 20px;
     display: flex;
     flex-direction: column;
     justify-content: space-around;
+    ${mobile`padding:0 0 0 1rem; gap:0.4rem; word-break:break-word;`}
 `
 const ProductName=styled.span``
 const ProductId=styled.span``
@@ -287,11 +293,13 @@ const PriceDetail=styled.div`
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    ${mobile`flex:1; flex-direction:row; justify-content:space-between; padding:0.75rem 1rem 0 0;`}
 `
 const ProductAmountContainer=styled.div`
     display: flex;
     align-items: center;
     margin-bottom: 20px;
+    ${mobile`margin-bottom:0;`}
 `
 const ProductAmount=styled.div`
     font-size: 24px;
@@ -300,10 +308,12 @@ const ProductAmount=styled.div`
 const ProductPrice=styled.div`
     font-size: 30px;
     font-weight: 300;
+    ${mobile`font-size:1.4rem;`}
 `
 const DeleteIcon=styled.div`
     flex:1;
     cursor:pointer;
+    ${mobile`flex:none; padding-top:0.75rem;`}
 `
 const Hr = styled.hr`
   background-color: #eee;
@@ -317,6 +327,7 @@ const Summary = styled.div`
   border-radius: 10px;
   padding: 20px;
   height: 50vh;
+    ${mobile`height:auto; margin-top:1rem;`}
 `;
 
 const SummaryTitle = styled.h1`
@@ -329,6 +340,7 @@ const SummaryItem = styled.div`
   justify-content: space-between;
   font-weight: ${(props) => props.type === "total" && "500"};
   font-size: ${(props) => props.type === "total" && "24px"};
+    ${mobile`margin:1rem 0;`}
 `;
 
 const SummaryItemText = styled.span``;

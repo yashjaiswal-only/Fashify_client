@@ -1,9 +1,8 @@
+import { mobile } from "../responsive"
 import styled from "styled-components"
-import Navbar from "../components/Navbar"
-import Announcement from "../components/Announcement"
 import Newsletter from "../components/Newsletter"
-import Footer from "../components/Footer"
-import { Add, Remove } from "@mui/icons-material"
+import Add from '@mui/icons-material/Add'
+import Remove from '@mui/icons-material/Remove'
 import { useLocation, useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { publicRequest } from "../requestMethod"
@@ -70,8 +69,6 @@ const Product = () => {
     
   return ( 
     <Container>
-        <Navbar />
-        <Announcement/>
         <BackBtn onClick={()=>navigate(-1)}>Back</BackBtn>
         <Wrapper>
             <ImgContainer>
@@ -116,7 +113,6 @@ const Product = () => {
         </Wrapper>
 
         <Newsletter/>
-        <Footer/>
     </Container>
   )
 }
@@ -134,11 +130,13 @@ const BackBtn =styled.button`
     &:hover{
         background-color: #f8f4f4;
     }
+    ${mobile`position:static; font-size:15px; margin:10px 1rem 0;`}
 `
 
 const Wrapper =styled.div`
     padding: 50px;
     display: flex;
+    ${mobile`flex-direction:column; padding:1rem;`}
 `
 const ImgContainer =styled.div`
     flex: 1;
@@ -147,11 +145,12 @@ const Image =styled.img`
     width:100%;
     height:90vh;
     object-fit:cover;
-
+    ${mobile`height:50vh; object-fit:contain;`}
 `
 const InfoContainer =styled.div`
     flex:1;
     padding: 0px 50px;
+    ${mobile`padding:1rem 0;`}
 `
 const Title =styled.h1`
     font-weight: 200;
@@ -168,6 +167,7 @@ const FilterContainer=styled.div`
     margin: 30px 0px;
     display: flex;
     justify-content: space-between;
+    ${mobile`width:100%;`}
 `
 const Filter=styled.div`
     display: flex;
@@ -195,6 +195,7 @@ const AddContainer=styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
+    ${mobile`width:100%;`}
 `
 const AmountContainer=styled.div`
     display: flex;

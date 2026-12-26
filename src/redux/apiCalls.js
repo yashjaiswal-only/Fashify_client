@@ -215,8 +215,6 @@ export const addToList = async (dispatch , userId,newProducts,accessToken)=>{
 }
 
 export const deleteFromList= async (dispatch,userId,products,accessToken)=>{
-    console.log('delete from cart')
-    console.log(products)
     try {
         //  token at userrequest doesn't updates on time
         const body={products:products};

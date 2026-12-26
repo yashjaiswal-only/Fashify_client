@@ -1,4 +1,5 @@
-import { Send } from '@mui/icons-material'
+import { mobile } from "../responsive"
+import Send from '@mui/icons-material/Send'
 import styled from 'styled-components'
 
 const Container=styled.div`
@@ -8,15 +9,18 @@ const Container=styled.div`
     align-items: center;
     justify-content: center;
     flex-direction:column;
+    ${mobile`height:auto; padding:3rem 1rem;`}
 `
 const Title=styled.h1`
     font-size:70px;
     margin-bottom:20px;
+    ${mobile`font-size:2.2rem;`}
 `
 const Description=styled.div`
     font-size:24px;
     font-weight:300;
     margin-bottom:20px;
+    ${mobile`font-size:1rem; text-align:center;`}
 `
 const InputContainer=styled.div`
     width:50%;
@@ -25,11 +29,13 @@ const InputContainer=styled.div`
     display:flex;
     justify-content: space-between;
     border:1px solid lightgray;
+    ${mobile`width:100%;`}
 `
 const Input=styled.input`
     border:none;
     flex:8;
     padding-left:20px;
+    ${mobile`min-width:0;`}
 `
 const Button=styled.button`
     flex:1;

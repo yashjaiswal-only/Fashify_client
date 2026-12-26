@@ -170,3 +170,36 @@
       color: white;
       font-weight: 600;
   }
+
+/* keep the search label in the middle of its box */
+.input .MuiInputLabel-root:not(.MuiInputLabel-shrink){
+  transform: translate(12px, 5px);
+}
+
+/* phones and small tablets */
+@media only screen and (max-width:768px){
+  #root img{
+    max-width: 100%;
+  }
+  .userContainer{
+    flex-direction: column;
+    margin: 10px 0px 20px;
+  }
+  .userUpdate{
+    margin-left: 0;
+    margin-top: 20px;
+  }
+  .userUpdateForm{
+    flex-direction: column;
+  }
+  .userUpdateInput{
+    width: 100%;
+  }
+  .userUpdateRight{
+    margin-top: 20px;
+    gap: 20px;
+  }
+  .userUpdateButton{
+    padding: 12px;
+  }
+}

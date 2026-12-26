@@ -1,3 +1,4 @@
+import { mobile } from "../responsive"
 import React from 'react'
 import styled from "styled-components"
 import DeliveryDiningOutlinedIcon from '@mui/icons-material/DeliveryDiningOutlined';
@@ -30,7 +31,8 @@ const Order = ({order}) => {
    
    <Accordion  expanded={expanded === 'panel1'} onChange={handleChange('panel1')}
    sx={{
-    margin:'1rem'
+    margin:'1rem',
+    '@media (max-width:768px)':{margin:'1rem 0'}
    }}>
         <AccordionSummary
           expandIcon={<ExpandMoreIcon />}
@@ -59,7 +61,7 @@ const Order = ({order}) => {
 
         </AccordionSummary>
 
-        <AccordionDetails sx={{display:'flex',justifyContent:"space-between"}}>
+        <AccordionDetails sx={{display:'flex',justifyContent:"space-between",'@media (max-width:768px)':{flexDirection:'column',padding:'8px'}}}>
             <hr/>
             <AccordionDetailsLeft>
 
@@ -120,10 +122,11 @@ const Order = ({order}) => {
 
 const AccordionDetailsRight=styled.div`
     width:20%;
-    
+    ${mobile`width:100%;`}
 `
 const AccordionDetailsLeft=styled.div`
     width:70%;
+    ${mobile`width:100%;`}
 `
 const Container=styled.div`
     width:100%;
@@ -137,6 +140,7 @@ const TopShow=styled.div`
     flex:2;
     display: flex;
     justify-content: space-between;
+    ${mobile`width:100%; flex-direction:column;`}
 `
 const TopRight=styled.div`
     display: flex;
@@ -145,7 +149,7 @@ const TopRight=styled.div`
 const TopLeft=styled.div`
     font-size: 1.5rem;
     font-weight: 600;
-
+    ${mobile`font-size:1rem; word-break:break-all;`}
 `
 const OrderId=styled.div``
 const BottomShow=styled.div`
@@ -153,6 +157,7 @@ const BottomShow=styled.div`
     margin: 1rem 0rem;
     display: flex;
     justify-content: space-between;
+    ${mobile`width:100%; flex-direction:column; gap:0.5rem;`}
 `
 const OrderDate=styled.div`
     font-weight: 600;
@@ -164,6 +169,7 @@ const EstimatedDelivery=styled.div`
     color:#008738;
     font-size: 1.1rem;
     font-weight: 600;
+    ${mobile`font-size:1rem;`}
 `
 const InvoiceBtn=styled.button`
     background: none;
@@ -176,8 +182,8 @@ const InvoiceBtn=styled.button`
     border-width:0.1rem;
     border-color:gray;
     cursor:pointer;
-    
-    `
+    ${mobile`margin:0.75rem 0.75rem 0 0;`}
+`
 const OrderTrackBtn=styled.button`
     cursor:pointer;
     background: blue;
@@ -190,6 +196,7 @@ const OrderTrackBtn=styled.button`
     border-radius:10%;
     border-width:0.1rem;
     border-color:gray;
+    ${mobile`margin:0.75rem 0 0;`}
 `
 
 const Address=styled.div`
@@ -223,13 +230,14 @@ const Left=styled.div`
     display: flex;
     flex-direction: column;
     justify-content: space-around;
-    `
+    ${mobile`margin:0.5rem;`}
+`
 const Right=styled.div`
     margin:1rem;
     display: flex;
     justify-content: space-around;
     flex-direction: column;
-
+    ${mobile`margin:0.5rem;`}
 `
 const ProductDetails=styled.div``
 const ProductQuantity=styled.div``
@@ -245,6 +253,7 @@ const ImageContainer=styled.div`
     margin: 0.5rem;
     background-color: gray;
     border-radius:10%;
+    ${mobile`width:25%; align-self:center;`}
 `
 const Info=styled.div`
     /* flex:3; */
@@ -253,14 +262,17 @@ const Info=styled.div`
     aspect-ration:10/1;
     display: flex;
     justify-content: space-between;
+    ${mobile`margin:0.25rem;`}
 `
 const ProductName=styled.div`
     font-size: 1.5rem;
     font-weight: 600;
+    ${mobile`font-size:1rem;`}
 `
 const ProductPrice=styled.div`
     font-size: 1.5rem;
     font-weight: 900;
+    ${mobile`font-size:1.1rem;`}
 `
 const Product=styled.div`
     display: flex;

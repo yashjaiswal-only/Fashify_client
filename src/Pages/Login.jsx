@@ -1,3 +1,4 @@
+import { mobile } from "../responsive"
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -26,6 +27,7 @@ const Wrapper=styled.div`
     width:25%;
     min-width:15rem;
     background-color:white;
+    ${mobile`width:80%; max-width:24rem;`}
 `
 const New=styled.span`
   font-size: 1rem;
@@ -45,6 +47,7 @@ const Input=styled.input`
     min-width:40%;
     margin: 10px 0px;
     padding: 10px;
+    ${mobile`flex:none;`}
 `
 const Bottom=styled.div`
   width: 100%;
@@ -62,6 +65,7 @@ const Button=styled.button`
       color:green;
       cursor:not-allowed;
     }
+    ${mobile`width:auto; flex:1;`}
 `
 const URL=styled.a`
     margin: 10px 0px;
@@ -85,7 +89,12 @@ const Login = () => {
     e.preventDefault();
      const res=await login(dispatch,{username,password});
       // await console.log(res);
-     if(res)  navigate(newlyRegister?-2:-1); //if successfully login then only , otherwise its returning res=undefined
+     if(!res) return ;   //login failed
+     //go back to where the user was , or to the home page if they came straight to login
+     const steps=newlyRegister?2:1;
+     const visited=window.history.state?window.history.state.idx:0;  //pages of this shop opened before this one
+     if(visited>=steps) navigate(-steps);
+     else navigate('/');
   }
   // console.log(location)  // we have a state in location 
   const newlyRegister=location.state?location.state.newlyRegister:null;

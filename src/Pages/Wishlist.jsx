@@ -1,4 +1,5 @@
-import {  ShoppingCartCheckout } from '@mui/icons-material'
+import { mobile } from "../responsive"
+import ShoppingCartCheckout from '@mui/icons-material/ShoppingCartCheckout'
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import { Tooltip } from '@mui/material'
 import React, { useEffect } from 'react'
@@ -6,20 +7,19 @@ import {deleteFromList} from '../redux/apiCalls'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom';
 import styled from 'styled-components'
-import Announcement from '../components/Announcement'
-import Footer from '../components/Footer'
-import Navbar from '../components/Navbar'
 // import Product from '../components/Product'
 const Title=styled.div`
     padding: 2rem 0rem 0rem 3rem;
     /* text-align:center; */
     font-size: 2rem;
     font-weight: 500;
+    ${mobile`padding:3rem 1rem 0; font-size:1.5rem;`}
 `
 const Container=styled.div`
     padding: 2rem;
     display: flex;
     flex-wrap:wrap;
+    ${mobile`padding:0.5rem; justify-content:center;`}
 `
 const Product=styled.div`
     flex:1;
@@ -106,12 +106,14 @@ const BackBtn =styled.button`
 const Bottom =styled.div`
   display: flex;
   justify-content: space-around;
+    ${mobile`flex-direction:column; align-items:center;`}
 `
 const NoOrders=styled.div`
   display: flex;
   align-items: center;
   font-size: 2rem;
   font-weight: 600;
+    ${mobile`font-size:1.3rem;`}
 `
 
 const Wishlist = () => {
@@ -131,8 +133,6 @@ const Wishlist = () => {
     }, [])
   return (
     <div>
-      <Navbar/>
-      <Announcement/>
       <BackBtn onClick={()=>navigate(-1)}>Back</BackBtn>
         <Title> My List - Wishlist
         </Title>
@@ -161,7 +161,6 @@ const Wishlist = () => {
         </Product>))}
 
       </Container>
-      <Footer/>
     </div>
   )
 }

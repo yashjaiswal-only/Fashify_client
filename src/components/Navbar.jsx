@@ -1,13 +1,14 @@
 import React from 'react'
 import styled from 'styled-components'
-import { Login, Search} from '@mui/icons-material'
+import Search from '@mui/icons-material/Search'
+import Logout from '@mui/icons-material/Logout'
 // import Badge from '@mui/material/Badge';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlined';
 import {mobile} from "../responsive.js"
 import {useDispatch, useSelector} from 'react-redux'
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Logout} from '@mui/icons-material'
+
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import { Badge ,Box,Avatar,Menu,MenuItem,ListItemIcon,Tooltip,Divider,IconButton,TextField,Autocomplete} from '@mui/material'
 import { authStarts, logoutSuccess } from '../redux/userRedux.js';
@@ -26,6 +27,7 @@ const Container = styled.div`
     z-index:900;
     position:fixed; 
     /* sticky navbar */
+    ${mobile`height:6.25rem;`}
 `
 const Wrapper=styled.div`
     padding:0rem 2rem;
@@ -33,18 +35,18 @@ const Wrapper=styled.div`
     width: 95%;
     display:flex;
     justify-content:space-between;
-    
-    `;
+    ${mobile`width:100%; box-sizing:border-box; padding:0 1rem; flex-wrap:wrap; align-content:space-evenly;`}
+`;
 const Left=styled.div`
     flex-shrink:1;
     display:flex;
     align-items:center;
-    
+    ${mobile`order:3; width:100%;`}
 `;
 const LanguageSelector=styled.div`
     font-size:14;
     cursor:pointer;
-    
+    ${mobile`display:none;`}
 `
 const SearchContainer=styled.div`
     display:flex;
@@ -52,7 +54,7 @@ const SearchContainer=styled.div`
     border:none;
     margin-left:2rem;
     height: 40px;
-   
+    ${mobile`width:100%; margin-left:0;`}
 `
 const SearchInput=styled.input`
 
@@ -84,6 +86,7 @@ const Item=styled.div`
     cursor:pointer;
     margin-left: 25px;
     text-decoration-line:none;
+    ${mobile`margin-left:10px;`}
 `
 const Button1=styled.button`
     font-size: 1.2rem;
@@ -98,7 +101,8 @@ const Button1=styled.button`
         border-width:1px;
         border-color:gray;
     } */
-    `
+    ${mobile`font-size:1rem; padding:6px 4px;`}
+`
 const Button2=styled.button`
 cursor:pointer;
     font-size: 1.1rem;
@@ -106,7 +110,8 @@ cursor:pointer;
     padding: 8px 12px;
     background:#ea4c89;
     border:none;
-    border-radius:8px;  
+    border-radius:8px;
+    ${mobile`font-size:1rem;`}
 `
 
 const Navbar = () => {
@@ -122,7 +127,6 @@ const Navbar = () => {
     const dispatch=useDispatch();
     const navigate=useNavigate();
     const location=useLocation();
-    console.log(location)
     const handleClose = () => {
          setAnchorEl(null);
     };
@@ -150,7 +154,7 @@ const Navbar = () => {
                         id="free-solo-demo"
                         freeSolo
                         options={options}
-                        sx={{ width: '10rem', height:'90%' }}
+                        sx={{ width: '10rem', height:'90%', '@media (max-width:768px)':{width:'100%'} }}
                         
                         renderInput={(params) =>
                              <TextField className='input' sx={{padding:0,margin:0}}  size="small" {...params} onSelect={(e)=>onSearch(e)} label="Search" />

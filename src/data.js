@@ -1,6 +1,6 @@
-import image1 from './Images/image1.png'
-import image2 from './Images/image2.png'
-import image3 from './Images/image3.png'
+import image1 from './Images/image1.webp'
+import image2 from './Images/image2.webp'
+import image3 from './Images/image3.webp'
 
 export const sliderItems=[
     {
@@ -29,42 +29,42 @@ export const sliderItems=[
 export const categories = [
     {
       id: 1,
-      img: "https://images.pexels.com/photos/2897524/pexels-photo-2897524.jpeg?auto=compress&cs=tinysrgb&w=600",
+      img: "https://images.pexels.com/photos/2897524/pexels-photo-2897524.jpeg?auto=compress&cs=tinysrgb&w=700",
       title: "CLASSIC FALL",
       head:'mens fashion',
       cat:"men"
     },
     {
       id: 2,
-      img: "https://images.pexels.com/photos/1844132/pexels-photo-1844132.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
+      img: "https://images.pexels.com/photos/1844132/pexels-photo-1844132.jpeg?auto=compress&cs=tinysrgb&w=700",
       title: "LOUNGEWEAR LOVE",
       head:'women fashion',
       cat:"women"
     },
     {
       id: 3,
-      img: "https://images.pexels.com/photos/5480696/pexels-photo-5480696.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=500",
+      img: "https://images.pexels.com/photos/5480696/pexels-photo-5480696.jpeg?auto=compress&cs=tinysrgb&w=700",
       title: "SPRING FASHION",
       head:'rebound dresses',
       cat:"dress"
     },
     {
       id: 4,
-      img: "https://images.pexels.com/photos/1957154/pexels-photo-1957154.jpeg?auto=compress&cs=tinysrgb&w=600",
+      img: "https://images.pexels.com/photos/1957154/pexels-photo-1957154.jpeg?auto=compress&cs=tinysrgb&w=700",
       title: "VINTAGE DENIM",
       head:'street jeans',
       cat:"jeans"
     },
     {
       id: 5,
-      img: "https://images.pexels.com/photos/5886041/pexels-photo-5886041.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      img: "https://images.pexels.com/photos/5886041/pexels-photo-5886041.jpeg?auto=compress&cs=tinysrgb&w=700",
       title: "SHIRT STYLE",
       head:'summer fashion',
       cat:"tshirt"
     },
     {
       id: 6,
-      img: "https://images.pexels.com/photos/1858407/pexels-photo-1858407.jpeg?auto=compress&cs=tinysrgb&w=600",
+      img: "https://images.pexels.com/photos/1858407/pexels-photo-1858407.jpeg?auto=compress&cs=tinysrgb&w=700",
       title: "FOOTWEAR",
       head:'walk in',
       cat:"shoe"

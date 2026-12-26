@@ -1,3 +1,4 @@
+import { mobile } from "../responsive"
 import { useState } from 'react'
 import styled from 'styled-components'
 import {
@@ -26,11 +27,13 @@ const Container=styled.div`
         display: flex;
         align-items: center;
         justify-content: center;
+    ${mobile`height:auto; min-height:100vh;`}
 `
 const Wrapper=styled.div`
     padding: 20px;
     width:50%;
     background-color:white;
+    ${mobile`width:80%; margin:1rem 0;`}
 `
 const Title=styled.h1`
     font-size: 24px;
@@ -46,6 +49,7 @@ const Input=styled.input`
     min-width:40%;
     margin: 20px 10px 0px 0px;
     padding: 10px;
+    ${mobile`min-width:90%; margin:10px 0 0;`}
 `
 const Agreement=styled.span`
     font-size: 12px;
@@ -58,6 +62,7 @@ const Button=styled.button`
     background-color:teal;
     color:white;
     cursor:pointer;
+    ${mobile`width:100%;`}
 `
 const Box=styled.div`
   margin: 20px 0px;

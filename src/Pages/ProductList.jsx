@@ -1,13 +1,11 @@
+import { mobile } from "../responsive"
 import styled from "styled-components"
-import Navbar from "../components/Navbar"
-import Announcement from "../components/Announcement"
 import Products from "../components/Products"
 import Newsletter from "../components/Newsletter"
-import Footer from "../components/Footer"
 import { useLocation, useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
 import { Tooltip } from "@mui/material"
-import { RemoveCircleOutline } from "@mui/icons-material"
+import RemoveCircleOutline from '@mui/icons-material/RemoveCircleOutline'
 
 const Container = styled.div`
    
@@ -19,21 +17,24 @@ const Title = styled.h1`
 const FilterContainer = styled.div`
     display: flex;
     justify-content: space-between;
-
+    ${mobile`flex-direction:column;`}
 `
 const Filter = styled.div`
     margin: 20px;
     display: flex;
     align-items: center;
+    ${mobile`margin:8px 1rem; flex-wrap:wrap; gap:8px;`}
 `
 const FilterText=styled.span`
     font-size:20px;
     font-weight: 600;
     margin-right: 20px;
+    ${mobile`font-size:1rem; margin-right:0; width:100%;`}
 `
 const Select=styled.select`
     padding: 10px;
     margin-right: 20px;
+    ${mobile`margin-right:0;`}
 `
 const Button=styled.button`
     font-size: 20px;
@@ -89,8 +90,6 @@ const ProductList = () => {
 
   return (
     <>
-      <Navbar />
-        <Announcement/>
     <Container>
         <BackBtn onClick={()=>navigate('/')}>Back</BackBtn>
         <Title>{cat?cat.charAt(0).toUpperCase()+cat.slice(1):"Products"}</Title>  
@@ -98,8 +97,8 @@ const ProductList = () => {
         <FilterContainer>
             <Filter>
                 <FilterText>Filter Products:</FilterText>   
-                <Select className="filter" name="color" onChange={handleFilters}>
-                    <Option disabled selected defaultValue>
+                <Select className="filter" name="color" defaultValue="" onChange={handleFilters}>
+                    <Option disabled value="">
                         Color
                     </Option>
                     <Option>White</Option>
@@ -109,8 +108,8 @@ const ProductList = () => {
                     <Option>Yellow</Option>
                     <Option>Green</Option>
                 </Select>
-                <Select className="filter"  name="size" onChange={handleFilters}>
-                    <Option selected disabled defaultValue>
+                <Select className="filter" name="size" defaultValue="" onChange={handleFilters}>
+                    <Option disabled value="">
                         Size 
                     </Option>
                     <Option>XS</Option>
@@ -137,7 +136,6 @@ const ProductList = () => {
         {cat?<Products cat={cat} filters={filters} sort={sort} hasFilter={hasFilter}/>:<Products all={true} filters={filters} sort={sort} hasFilter={hasFilter}/>}
     </Container>
         {/* <Newsletter/> */}
-        <Footer/>
     </>
 
   )

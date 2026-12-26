@@ -1,3 +1,4 @@
+import { mobile } from "../responsive"
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
@@ -8,6 +9,7 @@ const Container=styled.div`
     min-width:30%;
     height:70vh;
     position:relative;
+    ${mobile`min-width:45%; height:38vh;`}
 `
 const Image=styled.img`
     width:100%; 
@@ -30,7 +32,7 @@ const Info=styled.div`
 const Title=styled.h1`
     color:white;
     margin-bottom:20px;
-    
+    ${mobile`font-size:1.2rem; text-align:center;`}
 `
 const Button=styled.button`
     border:none;
@@ -57,13 +59,14 @@ const Heading=styled.div`
     color: rgb(208, 232, 23);
     background:none;
     text-shadow: rgb(0, 0, 0) 2px 2px 2px;
+    ${mobile`top:1rem; font-size:1.1rem;`}
 `
 const CategoryItem = ({item}) => {  //new way of destructuring
     const [hover,setHover]=useState(false);
   return (
     <Container onMouseOver={()=>setHover(true)} onMouseOut={()=>setHover(false)}>
         <Link to={`/products/${item.cat}`}>
-        <Image src={item.img} alt="image"/>
+        <Image src={item.img} alt={item.head} loading="lazy" decoding="async"/>
         <Heading>{item.head}</Heading>
         <Info>
             <Title cat={item.cat}>{hover==0?item.title:item.cat.toUpperCase()}</Title>

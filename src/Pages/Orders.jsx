@@ -1,8 +1,6 @@
+import { mobile } from "../responsive"
 import React, { useEffect, useState } from 'react'
 import styled from "styled-components"
-import Navbar from "../components/Navbar"
-import Announcement from "../components/Announcement"
-import Footer from "../components/Footer"
 import { useSelector } from 'react-redux'
 import Order from '../components/Order'
 import { Link, useNavigate } from 'react-router-dom'
@@ -20,8 +18,6 @@ const Orders = () => {
   const navigate=useNavigate();
   return (
     <>
-      <Navbar/>
-      <Announcement/>
       <Container>
           <Top>
               <BackBtn onClick={()=>navigate('/')}>Home</BackBtn>
@@ -34,7 +30,6 @@ const Orders = () => {
           )
         :null}
       </Container>
-      <Footer/>
     </>
   )
 }
@@ -43,16 +38,19 @@ const Title =styled.div`
   text-align:center;
   font-size: 2rem;
   font-weight: 600;
+    ${mobile`font-size:1.4rem;`}
 `
 const Bottom =styled.div`
   display: flex;
   justify-content: space-around;
+    ${mobile`flex-direction:column; align-items:center;`}
 `
 const NoOrders=styled.div`
   display: flex;
   align-items: center;
   font-size: 2rem;
   font-weight: 600;
+    ${mobile`font-size:1.3rem;`}
 `
 const Top =styled.div`
     /* display: flex; */
@@ -61,6 +59,7 @@ const Top =styled.div`
     position: relative;
     /* justify-content: center; */
     padding: 20px;
+    ${mobile`box-sizing:border-box; padding:1rem;`}
 `
 const BackBtn =styled.button`
     position:absolute;
@@ -83,6 +82,7 @@ const BackBtn =styled.button`
 
 const Container=styled.div`
   margin:1rem;
+    ${mobile`margin:0.5rem;`}
 `
 
 export default Orders

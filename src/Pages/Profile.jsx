@@ -1,18 +1,14 @@
+import { mobile } from "../responsive"
 import { Container } from '@mui/system'
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import Announcement from '../components/Announcement'
-import Footer from '../components/Footer'
-import Navbar from '../components/Navbar'
 import { useEffect, useState } from "react";
-import {
-  CalendarToday,
-  LocationSearching,
-  MailOutline,
-  PermIdentity,
-  PhoneAndroid,
-  Publish,
-} from "@mui/icons-material";
+import CalendarToday from '@mui/icons-material/CalendarToday'
+import LocationSearching from '@mui/icons-material/LocationSearching'
+import MailOutline from '@mui/icons-material/MailOutline'
+import PermIdentity from '@mui/icons-material/PermIdentity'
+import PhoneAndroid from '@mui/icons-material/PhoneAndroid'
+import Publish from '@mui/icons-material/Publish'
 import {
   getStorage,
   ref,
@@ -32,6 +28,7 @@ const BackBtn =styled.button`
     border-color:teal;
     border-radius:10%;
     cursor:pointer;
+    ${mobile`position:static;`}
     &:hover{
         background-color: #f8f4f4;
     }
@@ -39,12 +36,14 @@ const BackBtn =styled.button`
 const Bottom =styled.div`
   display: flex;
   justify-content: space-around;
+    ${mobile`flex-direction:column; align-items:center;`}
 `
 const NoOrders=styled.div`
   display: flex;
   align-items: center;
   font-size: 2rem;
   font-weight: 600;
+    ${mobile`font-size:1.3rem;`}
 `
 const Profile = () => {
 
@@ -106,8 +105,6 @@ const Profile = () => {
 
   return (
     <>
-      <Navbar/>
-      <Announcement/>
       <BackBtn onClick={()=>navigate('/')}>Back</BackBtn>
       {user && <Container>
       
@@ -217,7 +214,6 @@ const Profile = () => {
       {!user ? 
       <Bottom><img src='https://media3.giphy.com/media/ZgTR3UQ9XAWDvqy9jv/giphy.gif?cid=ecf05e47qz6j91e2q09taunficy2vuit86oyl1qvja18uzb6&rid=giphy.gif&ct=g' /> <NoOrders>Login to see your account details ! </NoOrders></Bottom>
         :null}
-      <Footer/>
     </>
   )
 }

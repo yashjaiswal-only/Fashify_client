@@ -1,12 +1,14 @@
+import { mobile } from "../responsive"
 import styled from "styled-components"
 import ShoppingCartOutlined from '@mui/icons-material/ShoppingCartOutlined';
 import FavoriteIcon from '@mui/icons-material/Favorite';
-import { FavoriteBorderOutlined, FavoriteOutlined, SearchOutlined } from "@mui/icons-material";
+import FavoriteBorderOutlined from '@mui/icons-material/FavoriteBorderOutlined'
+import SearchOutlined from '@mui/icons-material/SearchOutlined'
 
-import {Link} from "react-router-dom"
+import {Link, useNavigate} from "react-router-dom"
 import { Tooltip } from "@mui/material";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { memo } from "react";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { addToCart, addToList, deleteFromList } from "../redux/apiCalls";
 // semicolon's are must in css
 
@@ -18,9 +20,9 @@ const Circle=styled.div`
     position:absolute;
 `
 const Image=styled.img`
-    width:${props=>props.hover?95:80}%;
-    height:${props=>props.hover?95:80}%;
-    transition:all 0.8s ease;
+    width:80%;
+    height:80%;
+    transition:transform 0.8s ease;
     z-index:2;
 
 `
@@ -36,8 +38,9 @@ const Info=styled.div`
     display:flex;
     align-items: center;
     justify-content: center;
-    transition:all 0.5s ease;
+    transition:opacity 0.5s ease;
     cursor:pointer;
+    ${mobile`opacity:1; background-color:transparent; align-items:flex-end;`}
 `
 const Icon=styled.div`
     width:40px;
@@ -53,6 +56,7 @@ const Icon=styled.div`
         transform:scale(1.3);
         transition:all 0.5s ease;
     }
+    ${mobile`width:36px; height:36px; margin:6px 4px; box-shadow:0 1px 4px rgba(0,0,0,0.3);`}
 `
 
 const Container=styled.div`
@@ -69,94 +73,78 @@ const Container=styled.div`
     position:relative;
     -webkit-box-shadow: 0px 0px 10px -10px rgba(0, 0, 0, 0.75);
     box-shadow: 0px 0px 15px -10px rgba(0, 0, 0, 0.75);
+    &:hover ${Image}{
+        transform:scale(1.18);
+    }
     &:hover ${Info}{
         opacity:1;  
     }
     /* changing style of another component on hovering on another  */
+    ${mobile`min-width:42%; max-width:48%; margin:4px;`}
 `
 const Product = ({item}) => {
-    
-    const [hover,setHover]=useState(false);
-    const user=useSelector(state=>state.user?state.user.currentUser:state.user); 
-    const productsInCart=useSelector(state=>state.cart?state.cart.products:state.cart);
-    const productsInList=useSelector(state=>state.list?state.list.products:state.list);
-    const total=useSelector(state=>state.cart?state.cart.total:state.cart);
-    const [warning,setWarning]=useState(false);
-    const makeWarning=()=>setWarning(user?false:true) ;
-    const removeWarning=()=>setWarning(false) ;
-
-    const quantity=1;
+    //read only what this card shows , so a change to another product doesn't redraw it
+    const user=useSelector(state=>state.user?state.user.currentUser:null);
+    const fav=useSelector(state=>state.list.products.some(p=>p.productId===item._id));
+    const store=useStore();     //the cart and list are read when clicked
     const dispatch=useDispatch();
-    const handleClick=(product)=>{
-        if(user){
-            const choosenProduct={
-                stamp:new Date().getSeconds()+new Date().getTime()+product._id,//to differentiate 2 products added seperately
-                productId:product._id,
-                title:product.title,
-                img:product.img,
-                color:product.color[0],
-                size:product.size[0],
-                price:product.price,
-                quantity:quantity
-            };
-            const cost=choosenProduct.price*choosenProduct.quantity;
-            const updatedProducts=[...productsInCart,{...choosenProduct}];
-            // console.log('at product')
-            // console.log(updatedProducts)
-            dispatch(addToCart(dispatch,user._id,updatedProducts,total+cost,user.accessToken) ) //color is size is monotonic till there its not including in product to add to cart
-                
-        }
+    const navigate=useNavigate();
+    const openProduct=(e)=>{   //tapping the picture opens the product , the icons keep their own actions
+        if(e.target===e.currentTarget) navigate(`/product/${item._id}`);
     }
-    const favourite=(product)=>{
-        if(user){
-            const choosenProduct={
-                productId:product._id,
-                title:product.title,
-                img:product.img,
-                color:product.color[0],
-                size:product.size[0],
-                price:product.price,
-            };
-            const updatedProducts=[...productsInList,choosenProduct];
-            // console.log('at product')
-            // console.log(updatedProducts)
-            addToList(dispatch,user._id,updatedProducts,user.accessToken)                  
-        }
+
+    const handleClick=()=>{
+        if(!user) return ;
+        const {products,total}=store.getState().cart;
+        const choosenProduct={
+            stamp:new Date().getSeconds()+new Date().getTime()+item._id,//to differentiate 2 products added seperately
+            productId:item._id,
+            title:item.title,
+            img:item.img,
+            color:item.color[0],
+            size:item.size[0],
+            price:item.price,
+            quantity:1
+        };
+        addToCart(dispatch,user._id,[...products,choosenProduct],total+item.price,user.accessToken);
     }
-    const favProducts=useSelector(state=>state.list.products);
-    const unfavourite=(deletedId)=>{
-        console.log(deletedId)
-        const updatedProducts=favProducts.filter(p=>p.productId!=deletedId);
-        console.log(updatedProducts);
-        setFav(false);
+    const favourite=()=>{
+        if(!user) return ;
+        const choosenProduct={
+            productId:item._id,
+            title:item.title,
+            img:item.img,
+            color:item.color[0],
+            size:item.size[0],
+            price:item.price,
+        };
+        addToList(dispatch,user._id,[...store.getState().list.products,choosenProduct],user.accessToken);
+    }
+    const unfavourite=()=>{
+        if(!user) return ;
+        const updatedProducts=store.getState().list.products.filter(p=>p.productId!==item._id);
         deleteFromList(dispatch,user._id,updatedProducts,user.accessToken);
-    } 
-    const [fav,setFav]=useState(false);
-    useEffect(()=>{
-        if(productsInList.find(p=>p.productId===item._id)) setFav(true);        
-    },[productsInList,item])
+    }
+    const tip=text=><span style={{fontSize:'15px'}}>{text}</span>;
   return (
-    <Container onMouseOver={()=>setHover(true)} onMouseOut={()=>setHover(false)}>
+    <Container>
         <Circle />
-        <Image hover={hover} src={item.img} alt="image is unavailable"/> 
-        <Info>
+        <Image src={item.img} alt={item.title} loading="lazy" decoding="async"/> 
+        <Info onClick={openProduct}>
             <Icon>
-                <Tooltip title={warning===false?<span style={{fontSize:'15px'}}>Add to Cart</span>:<span style={{fontSize:'15px'}}>Login to add to cart</span>} >
-                <ShoppingCartOutlined onClick={()=>handleClick(item)}  onMouseOver={makeWarning} onMouseOut={removeWarning}/>
+                <Tooltip title={tip(user?'Add to Cart':'Login to add to cart')}>
+                <ShoppingCartOutlined onClick={handleClick}/>
                 </Tooltip>
             </Icon>
             <Icon>
                 <Link to={`/product/${item._id}`} className='link'>
-                <Tooltip title={<span style={{fontSize:'15px'}}>Look Out</span>}><SearchOutlined /></Tooltip>
+                <Tooltip title={tip('Look Out')}><SearchOutlined /></Tooltip>
                 </Link>
             </Icon>
             <Icon>
-                <Tooltip title={warning===false?fav?<span style={{fontSize:'15px'}}>Remove from Wishlist</span>:<span style={{fontSize:'15px'}}>Add to Wishlist</span>:<span style={{fontSize:'15px'}}>Login to add to Wishlist</span>}>
-                {fav?<FavoriteIcon sx={{ 
-                        color: "red", 
-                        border:'1rem',
-                    }} onClick={()=>unfavourite(item._id)}  onMouseOver={makeWarning} onMouseOut={removeWarning} />
-                    :<FavoriteBorderOutlined onClick={()=>favourite(item)}  onMouseOver={makeWarning} onMouseOut={removeWarning} />}
+                <Tooltip title={tip(!user?'Login to add to Wishlist':fav?'Remove from Wishlist':'Add to Wishlist')}>
+                {fav?<FavoriteIcon sx={{color:"red"}} onClick={unfavourite}/>
+                    :<FavoriteBorderOutlined onClick={favourite}/>}
                 </Tooltip>
             </Icon>
         </Info>
@@ -164,4 +152,4 @@ const Product = ({item}) => {
   )
 }
 
-export default Product
+export default memo(Product)
