@@ -9,6 +9,8 @@ import { publicRequest } from "../requestMethod"
 import { useDispatch, useSelector } from "react-redux"
 import { addToCart } from "../redux/apiCalls"
 
+const MAX_QUANTITY=10;  //same limit as the backend
+
 const Product = () => {
     const location = useLocation();
     const id=location.pathname.split("/")[2];
@@ -17,44 +19,49 @@ const Product = () => {
     const user=useSelector(state=>state.user?state.user.currentUser:state.user); 
     const [quantity,setQuantity]=useState(1);
     const [product,setProduct]=useState({});
-    const [color,setColor]=useState();
+    const [color,setColor]=useState("");
     const [size,setSize]=useState("");
     const handleQuantity=(type)=>{
         if(type=="dec" && quantity>1) setQuantity(quantity-1);
-        if(type=="inc") setQuantity(quantity+1);
+        if(type=="inc" && quantity<MAX_QUANTITY) setQuantity(quantity+1);
     }
     const dispatch=useDispatch();
     const handleClick=()=>{
         //update cart
-        if(user){
+        if(user && product._id){
             const choosenProduct={
                 stamp:new Date().getSeconds()+new Date().getTime()+product._id,//to differentiate 2 products added seperately
                 productId:product._id,
                 title:product.title,
                 img:product.img,
-                color:product.color[0],
-                size:product.size[0],
+                color:color,
+                size:size,
                 price:product.price,
                 quantity:quantity
             };
             const cost=choosenProduct.price*choosenProduct.quantity;
             const updatedProducts=[...productsInCart,{...choosenProduct}];
             addToCart(dispatch,user._id,updatedProducts,total+cost,user.accessToken) 
-            //color is size is monotonic till there its not including in product to add to cart
-                
         }
     }
     
 
     useEffect(()=>{
+        let open=true;  //ignore a slow answer for a product we already left
         const getProduct = async ()=>{
             try {
                 const res =await publicRequest.get(`/products/find/${id}`);
+                if(!open) return ;
                 setProduct(res.data);
+                //start with the first options , the shopper can change them
+                setColor(res.data.color[0]);
+                setSize(res.data.size[0]);
+                setQuantity(1);
                 // console.log(product) //update takes time , cant print just after the value is set
             } catch (err) { }
         }   //get product of given id
         getProduct();   //call the function on dependency
+        return ()=>{ open=false; }
     },[id])
       
     //to get to top on rendering
@@ -84,12 +91,12 @@ const Product = () => {
                     <Filter>
                         <FilterTitle>Color</FilterTitle>
                         {product.color && product.color.map((c)=>(
-                            <FilterColor color={c} key={c} onClick={()=>setColor(c)} />
+                            <FilterColor type="button" color={c} key={c} title={c} aria-label={c} aria-pressed={c===color} onClick={()=>setColor(c)} />
                         ))}
                     </Filter>
                     <Filter>
                         <FilterTitle>Size</FilterTitle>
-                        <FilterSize onChange={e=>setSize(e.target.value)} >
+                        <FilterSize aria-label="Size" value={size} onChange={e=>setSize(e.target.value)} >
                         {product.size && product.size.map(s=>(
                             <FilterSizeOption key={s}>{s}</FilterSizeOption>
                         ))}
@@ -177,12 +184,15 @@ const FilterTitle=styled.span`
     font-size: 20px;
     font-weight: 200;
 `
-const FilterColor=styled.div`
-    width: 20px;
-    height: 20px;
+const FilterColor=styled.button`
+    width: 26px;
+    height: 26px;
+    padding:0;
+    border:1px solid #999;
     border-radius:50%;
     background-color:${props=>props.color};
-    margin:0px 5px;
+    margin:0px 6px;
+    &[aria-pressed="true"]{ outline:2px solid teal; outline-offset:2px; }
     cursor:pointer;
 `
 const FilterSize=styled.select`

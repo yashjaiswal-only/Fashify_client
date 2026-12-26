@@ -218,6 +218,7 @@ const ProductId=styled.span``
 const ProductColor=styled.div`
     width:20px;
     height:20px;
+    border:1px solid #999;
     border-radius:50%;
     background-color: ${props=>props.color};
 `
