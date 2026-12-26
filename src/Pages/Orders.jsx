@@ -1,15 +1,21 @@
 import { mobile } from "../responsive"
 import React, { useEffect, useState } from 'react'
 import styled from "styled-components"
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import Order from '../components/Order'
+import { loadOrders } from '../redux/apiCalls'
 import { Link, useNavigate } from 'react-router-dom'
 
 
 const Orders = () => {
   const orders=useSelector(state=>state.order?state.order.orders:state.order);
-  const list=useSelector(state=>state.list)
-  // console.log(orders)
+  const user=useSelector(state=>state.user.currentUser);
+  const dispatch=useDispatch();
+
+  //an order may have moved on since login
+  useEffect(()=>{
+      if(user) loadOrders(dispatch,user);
+  },[dispatch,user])
 
   //to get to top on rendering
   useEffect(() => { 

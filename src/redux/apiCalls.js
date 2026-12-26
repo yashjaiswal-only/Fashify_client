@@ -213,6 +213,15 @@ export const deleteFromList= async (dispatch,userId,products,accessToken)=>{
 
 const withToken=user=>({headers:{'token':`Bearer ${user.accessToken}`}});
 
+//get the newest orders , and keep showing the ones we have if that fails
+export const loadOrders=async(dispatch,user)=>{
+    try{
+        const res=await axios.get(BASE_URL+`/orders/find/${user._id}`,withToken(user));
+        dispatch(createOrder(res.data));
+    }
+    catch(err){ console.log(err.message); }
+}
+
 export const cartTotal=products=>products.reduce((sum,p)=>sum+Math.round(p.price*100)*p.quantity,0)/100;
 
 //show a cart change at once and save it behind . saves go one after another , so quick clicks can't overtake each other

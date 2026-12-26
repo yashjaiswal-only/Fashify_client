@@ -19,6 +19,7 @@ const Login=lazy(()=>import("./Pages/Login"));
 const Register=lazy(()=>import("./Pages/Register"));
 const Profile=lazy(()=>import("./Pages/Profile"));
 const Orders=lazy(()=>import("./Pages/Orders"));
+const Invoice=lazy(()=>import("./Pages/Invoice"));
 
 const App = () => {
   //fetch the pages people open next once the first page has settled
@@ -44,6 +45,7 @@ const App = () => {
           <Route path="/profile" element={<Profile/>} />
           <Route path="/orders" element={<Orders/>} />
         </Route>
+        <Route path="/orders/:id/invoice" element={<Invoice/>} />
         <Route path="/login" element={<Login />}  />
         <Route path="/register" element={<Register/>} />
       </Routes>

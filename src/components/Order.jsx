@@ -8,21 +8,9 @@ import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { Tooltip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { STEPS, getAddress, getDeliveryDate, getOrderDate, getPayment, getStep, isCancelled, showDate } from '../orderInfo';
 // import { Button } from '@mui/material';
-
-//PayPal gives an address in parts , cash orders use the one from the profile
-const getAddress=(address)=>{
-    if(!address) return [];
-    if(address.full) return [address.full];
-    const {address_line_1,address_line_2,admin_area_2,admin_area_1,postal_code,country_code}=address;
-    return [address_line_1,address_line_2,admin_area_2,[admin_area_1,postal_code].filter(Boolean).join(' '),country_code].filter(Boolean);
-}
-const getPayment=({paymentMethod,paymentStatus})=>{
-    if(paymentMethod==='cash') return 'Cash on delivery';
-    if(paymentMethod==='paypal') return paymentStatus==='paid'?'Paid with PayPal':'PayPal (being processed)';
-    return 'Not recorded';     //orders from before payments were saved
-}
 
 const Order = ({order}) => {
     const [expanded, setExpanded] = React.useState(false);
@@ -31,6 +19,19 @@ const Order = ({order}) => {
       setExpanded(isExpanded ? panel : false);
     };
     const address=getAddress(order.address);
+    const navigate=useNavigate();
+    const step=getStep(order);
+    const cancelled=isCancelled(order);
+
+    //these buttons sit on the bar that opens the order , so keep their click to themselves
+    const openInvoice=(e)=>{
+        e.stopPropagation();
+        navigate(`/orders/${order._id}/invoice`);
+    }
+    const track=(e)=>{
+        e.stopPropagation();
+        setExpanded('panel1');
+    }
 
   return (
     <>
@@ -42,8 +43,8 @@ const Order = ({order}) => {
    }}>
         <AccordionSummary
           expandIcon={<ExpandMoreIcon />}
-          aria-controls="panel1bh-content"
-          id="panel1bh-header"
+          aria-controls={`order-${order._id}`}
+          id={`order-${order._id}-header`}
         >
           
             <Container>
@@ -51,22 +52,31 @@ const Order = ({order}) => {
            <TopShow>
                 <TopLeft><OrderId>Order ID : {order._id}</OrderId></TopLeft>
                 <TopRight>
-                    <InvoiceBtn><DescriptionOutlinedIcon/>Invoice</InvoiceBtn>
-                    <Tooltip title='Currently unavailable'><OrderTrackBtn><GpsFixedOutlinedIcon/>Track Order</OrderTrackBtn></Tooltip>
+                    <InvoiceBtn onClick={openInvoice}><DescriptionOutlinedIcon/>Invoice</InvoiceBtn>
+                    <OrderTrackBtn onClick={track}><GpsFixedOutlinedIcon/>Track Order</OrderTrackBtn>
                 </TopRight>
            </TopShow>
 
             <BottomShow>
-                <OrderDate><span style={{color:'gray'}}>Order date</span> : { new Date(order.createdAt).toString().slice(0,15)}</OrderDate>
-                <EstimatedDelivery>
-                    <DeliveryDiningOutlinedIcon sx={{color:'#008738'}}/>
-                     Estimated Delivery : { new Date(Date.now()).toString().slice(0,15)}
-                </EstimatedDelivery>
+                <OrderDate><span style={{color:'gray'}}>Order date</span> : {showDate(getOrderDate(order))}</OrderDate>
+                {cancelled?<Cancelled>Cancelled</Cancelled>:
+                    <EstimatedDelivery>
+                        <DeliveryDiningOutlinedIcon sx={{color:'#008738'}}/>
+                        {step===2?'Delivered':`Estimated Delivery : ${showDate(getDeliveryDate(order))}`}
+                    </EstimatedDelivery>
+                }
             </BottomShow>
             </Container>
 
         </AccordionSummary>
 
+        {cancelled?<TrackText>This order was cancelled.</TrackText>:
+            <Steps aria-label="Order progress">
+                {STEPS.map((name,i)=>(
+                    <Step key={name} done={i<=step} aria-current={i===step?'step':undefined}>{name}</Step>
+                ))}
+            </Steps>
+        }
         <AccordionDetails sx={{display:'flex',justifyContent:"space-between",'@media (max-width:768px)':{flexDirection:'column',padding:'8px'}}}>
             <hr/>
             <AccordionDetailsLeft>
@@ -119,6 +129,50 @@ const Order = ({order}) => {
   )
 }
 
+const Steps=styled.ol`
+    list-style:none;
+    display:flex;
+    margin:0;
+    padding:1rem;
+`
+//a dot for each step , joined to the one before it
+const Step=styled.li`
+    flex:1;
+    position:relative;
+    padding-top:1.8rem;
+    text-align:center;
+    font-weight:600;
+    color:${props=>props.done?'#008738':'#767676'};
+    &::before{
+        content:'';
+        position:absolute;
+        top:0;
+        left:calc(50% - 0.6rem);
+        width:1.2rem;
+        height:1.2rem;
+        border-radius:50%;
+        background-color:${props=>props.done?'#008738':'#ccc'};
+        z-index:1;
+    }
+    &:not(:first-child)::after{
+        content:'';
+        position:absolute;
+        top:0.5rem;
+        right:50%;
+        width:100%;
+        height:0.2rem;
+        background-color:${props=>props.done?'#008738':'#ccc'};
+    }
+    ${mobile`font-size:0.9rem;`}
+`
+const TrackText=styled.p`
+    padding:0 1rem;
+    font-weight:600;
+`
+const Cancelled=styled.div`
+    color:#b00020;
+    font-weight:600;
+`
 const AccordionDetailsRight=styled.div`
     width:20%;
     ${mobile`width:100%;`}
