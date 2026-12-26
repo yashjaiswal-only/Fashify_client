@@ -9,6 +9,7 @@ import {Link, useNavigate} from "react-router-dom"
 import { changeCart } from "../redux/apiCalls"
 import { Tooltip } from "@mui/material"
 import Checkout from "../components/Checkout"
+import { getPaypalId } from "../paypalSdk"
 
 const MAX_QUANTITY=10;  //same limit as the backend
 
@@ -38,6 +39,12 @@ const Cart = () => {
     const checkout=()=>{
         if(cart.products.length) setPay(true);
     }
+
+    //ask for PayPal early so it is ready by checkout
+    const hasProducts=Boolean(cart && cart.products.length);
+    useEffect(()=>{
+        if(hasProducts) getPaypalId().catch(()=>{});    //checkout shows the problem if it stays
+    },[hasProducts])
 
     //to get to top on rendering
     useEffect(() => {

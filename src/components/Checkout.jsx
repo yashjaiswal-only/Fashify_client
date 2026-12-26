@@ -1,4 +1,3 @@
-import axios from "axios"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
@@ -6,6 +5,7 @@ import { PayPalButton } from "react-paypal-button-v2"
 import styled from "styled-components"
 import { mobile } from "../responsive"
 import { finishPaypal, orderWithCash, startPaypal } from "../redux/apiCalls"
+import { loadPaypal } from "../paypalSdk"
 
 //redrawing this would reload PayPal's buttons , so it only draws once
 const PayPal=memo(PayPalButton);
@@ -13,7 +13,9 @@ const PayPal=memo(PayPalButton);
 const Checkout = ({onClose}) => {
     const cart=useSelector(state=>state.cart);
     const user=useSelector(state=>state.user.currentUser);
-    const [clientId,setClientId]=useState(null);    //null while asking , '' when PayPal is not available
+    const [clientId,setClientId]=useState(null);    //null while loading , '' when the shop has no PayPal
+    const [paypalFailed,setPaypalFailed]=useState(false);
+    const [tries,setTries]=useState(0);
     const [message,setMessage]=useState('');
     const [busy,setBusy]=useState(false);
     const dispatch=useDispatch();
@@ -23,11 +25,12 @@ const Checkout = ({onClose}) => {
 
     useEffect(()=>{
         let open=true;
-        axios.get(process.env.REACT_APP_BASE_URL+'/config/paypal')
-            .then(res=>{ if(open) setClientId(res.data || ''); })
-            .catch(()=>{ if(open) setClientId(''); });
+        setPaypalFailed(false);
+        loadPaypal()
+            .then(id=>{ if(open) setClientId(id); })
+            .catch(()=>{ if(open) setPaypalFailed(true); });
         return ()=>{ open=false; }
-    },[])
+    },[tries])
 
     const payCash=async()=>{
         setBusy(true);
@@ -72,6 +75,13 @@ const Checkout = ({onClose}) => {
         {message && <Message role="alert">{message}</Message>}
         {busy && <Message role="status">Placing your order, please wait...</Message>}
         <Cash onClick={payCash} disabled={busy}>Make Payment On Delivery</Cash>
+        {clientId===null && !paypalFailed && <Message role="status">Loading PayPal...</Message>}
+        {paypalFailed && 
+            <>
+                <Message role="alert">PayPal could not load. An ad blocker or a slow connection can cause this.</Message>
+                <Retry onClick={()=>setTries(n=>n+1)} disabled={busy}>Try PayPal again</Retry>
+            </>
+        }
         {clientId && 
             <PayPalBox hidden={busy}>
                 <PayPal options={options} createOrder={createOrder} onApprove={onApprove} onCancel={onCancel} onError={onError}/>
@@ -115,6 +125,13 @@ const Cash=styled.button`
     background-color:black;
     color:white;
     &:disabled{ opacity:0.5; }
+`
+const Retry=styled.button`
+    padding:0.5rem 1.5rem;
+    border:1px solid black;
+    background:none;
+    font-size:1rem;
+    cursor:pointer;
 `
 const Message=styled.p`
     margin:0.5rem;
