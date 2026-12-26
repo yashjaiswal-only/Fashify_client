@@ -19,6 +19,7 @@ const Login=lazy(()=>import("./Pages/Login"));
 const Register=lazy(()=>import("./Pages/Register"));
 const Profile=lazy(()=>import("./Pages/Profile"));
 const Orders=lazy(()=>import("./Pages/Orders"));
+const PaypalReturn=lazy(()=>import("./Pages/PaypalReturn"));
 const Invoice=lazy(()=>import("./Pages/Invoice"));
 
 const App = () => {
@@ -44,6 +45,7 @@ const App = () => {
           <Route path="/wishlist" element={<Wishlist/>}  />
           <Route path="/profile" element={<Profile/>} />
           <Route path="/orders" element={<Orders/>} />
+          <Route path="/paypal/return" element={<PaypalReturn/>} />
         </Route>
         <Route path="/orders/:id/invoice" element={<Invoice/>} />
         <Route path="/login" element={<Login />}  />

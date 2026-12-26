@@ -275,8 +275,17 @@ export const startPaypal=async(user,cart)=>{
     catch(err){ throw explain(err); }
 }
 
+//PayPal's window can finish the payment by itself , so look before calling it cancelled
+export const wasPaid=async(dispatch,user,paypalId)=>{
+    const res=await axios.get(BASE_URL+`/orders/find/${user._id}`,withToken(user));
+    if(!res.data.some(order=>order.paypalOrderId===paypalId)) return false;
+    dispatch(createOrder(res.data));
+    dispatch(clearCart());
+    return true;
+}
+
 export const finishPaypal=async(dispatch,user,paypalId)=>{
-    const url=BASE_URL+`/orders/${user._id}/paypal/${paypalId}/capture`;
+    const url=BASE_URL+`/orders/${user._id}/paypal/${encodeURIComponent(paypalId)}/capture`;
     for(let attempt=1;;attempt++){
         try{
             const res=await axios.post(url,{},withToken(user));

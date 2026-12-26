@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom"
 import { PayPalButton } from "react-paypal-button-v2"
 import styled from "styled-components"
 import { mobile } from "../responsive"
-import { finishPaypal, orderWithCash, startPaypal } from "../redux/apiCalls"
+import { finishPaypal, orderWithCash, startPaypal, wasPaid } from "../redux/apiCalls"
 import { loadPaypal } from "../paypalSdk"
 
 //redrawing this would reload PayPal's buttons , so it only draws once
@@ -64,7 +64,13 @@ const Checkout = ({onClose}) => {
         }
     },[dispatch,navigate])
 
-    const onCancel=useCallback(()=>setMessage('Payment cancelled. You have not been charged.'),[])
+    const onCancel=useCallback(async(data)=>{
+        try{
+            if(data && data.orderID && await wasPaid(dispatch,latest.current.user,data.orderID)) return navigate('/orders');
+            setMessage('Payment cancelled. You have not been charged.');
+        }
+        catch(err){ setMessage('We could not check this payment. Please look at Your Orders before paying again.'); }
+    },[dispatch,navigate])
     //keep a more exact message if there is one already
     const onError=useCallback(()=>setMessage(old=>old || 'PayPal could not complete this payment. Please try again or pay on delivery.'),[])
     const options=useMemo(()=>({clientId,currency:'USD'}),[clientId]);

@@ -90,6 +90,7 @@ const Login = () => {
      const res=await login(dispatch,{username,password});
       // await console.log(res);
      if(!res) return ;   //login failed
+     if(location.state && location.state.next) return navigate(location.state.next,{replace:true});   //a page is waiting for the login
      //go back to where the user was , or to the home page if they came straight to login
      const steps=newlyRegister?2:1;
      const visited=window.history.state?window.history.state.idx:0;  //pages of this shop opened before this one
